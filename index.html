@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cold Email Onboarding</title>
+<style>
+  :root{
+    --bg:#f7f8fb; --panel:#ffffff; --ink:#0b1220; --muted:#6b7280; --line:#e5e7eb; --accent:#2563eb; --accent-ink:#fff;
+    --ok-bg:#ecfdf5; --ok-bd:#bbf7d0; --ok-ink:#065f46;
+    --err-bg:#fef2f2; --err-bd:#fecaca; --err-ink:#991b1b;
+    --focus:#93c5fd;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,Segoe UI,Roboto,Arial}
+  .wrap{max-width:720px;margin:28px auto;padding:0 16px}
+  h1{font-size:22px;margin:8px 0 6px}
+  .sub{color:var(--muted);margin:0 0 16px;font-size:13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .step{display:none}
+  .step.active{display:block}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:720px){ .row{grid-template-columns:1fr} }
+  .field{display:flex;flex-direction:column;margin-bottom:12px}
+  label{font-weight:600;font-size:12px;margin-bottom:6px}
+  input,select,textarea{
+    padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px;outline:none;
+  }
+  input:focus,select:focus,textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--focus)}
+  textarea{min-height:100px;resize:vertical}
+  .muted{color:var(--muted);font-size:12px;margin-top:4px}
+  .bar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:8px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+  .btn[disabled]{opacity:.6;cursor:not-allowed}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .dots{display:flex;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#d1d5db}
+  .dot.active{background:var(--accent)}
+  .note{font-size:12px;color:var(--muted);margin-top:10px}
+  .ok{background:var(--ok-bg);border:1px solid var(--ok-bd);color:var(--ok-ink);padding:10px 12px;border-radius:10px;margin-top:12px;display:none}
+  .err{background:var(--err-bg);border:1px solid var(--err-bd);color:var(--err-ink);padding:10px 12px;border-radius:10px;margin-top:12px;display:none}
+  .progress{height:6px;background:#eef2ff;border-radius:999px;overflow:hidden;margin:10px 0 16px;border:1px solid var(--line)}
+  .progress > span{display:block;height:100%;width:0%;background:var(--accent);transition:width .25s ease}
+  .req{color:#dc2626;margin-left:4px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cold Email Onboarding</h1>
+  <p class="sub">We’ll collect your offer, define your ICP, and set preferences to generate the strategy + sequences.</p>
+
+  <div class="progress" aria-hidden="true"><span id="progFill"></span></div>
+
+  <form id="form" class="card" novalidate autocomplete="on">
+    <!-- Honeypot (spam trap) -->
+    <div class="sr-only" aria-hidden="true">
+      <label>Leave this field empty<input type="text" name="company_fax" tabindex="-1" autocomplete="off" /></label>
+    </div>
+
+    <!-- Step 1: Company & Offer -->
+    <div class="step active" data-step="1" aria-labelledby="s1-label">
+      <h2 id="s1-label" class="sr-only">Company & Offer</h2>
+      <div class="field">
+        <label for="company">Company Name <span class="req">*</span></label>
+        <input id="company" name="company" placeholder="Acme Inc." required />
+      </div>
+      <div class="field">
+        <label for="website">Website</label>
+        <input id="website" name="website" type="url" placeholder="https://example.com" inputmode="url" />
+        <div class="muted">Include protocol (https://) if available.</div>
+      </div>
+      <div class="field">
+        <label for="offer">What do you sell? (1–3 lines) <span class="req">*</span></label>
+        <textarea id="offer" name="offer" placeholder="Briefly describe your product or service" required></textarea>
+      </div>
+      <div class="field">
+        <label for="diff">What makes it stand out?</label>
+        <input id="diff" name="differentiator" placeholder="e.g., faster setup, lower cost, guarantee" />
+      </div>
+    </div>
+
+    <!-- Step 2: Target Audience -->
+    <div class="step" data-step="2" aria-labelledby="s2-label">
+      <h2 id="s2-label" class="sr-only">Target Audience</h2>
+      <div class="row">
+        <div class="field">
+          <label for="industries">Target industries</label>
+          <input id="industries" name="industries" placeholder="SaaS, Healthcare, Fintech" />
+          <div class="muted">Comma-separated</div>
+        </div>
+        <div class="field">
+          <label for="countries">Target countries / regions</label>
+          <input id="countries" name="countries" placeholder="United States, Canada, UK" />
+          <div class="muted">Comma-separated</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="size">Company size</label>
+          <select id="size" name="company_size">
+            <option value="">Any</option>
+            <option>1–10</option><option>11–50</option><option>51–200</option>
+            <option>201–1000</option><option>1000+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="funding">Funding stage</label>
+          <select id="funding" name="funding_stage">
+            <option value="">Any</option>
+            <option>Bootstrapped</option><option>Seed</option><option>Series A</option>
+            <option>Series B</option><option>Series C+</option><option>Private Equity</option><option>Public</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label for="titles">Decision maker titles / roles</label>
+          <input id="titles" name="titles" placeholder="CTO, Head of Finance, VP Sales" />
+          <div class="muted">Comma-separated</div>
+        </div>
+        <div class="field">
+          <label for="excludeTitles">Exclude any roles / companies?</label>
+          <input id="excludeTitles" name="exclude_titles" placeholder="Intern, Student; competitor.com" />
+          <div class="muted">Comma-separated (titles or domains)</div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tech">Technologies your prospects use (optional)</label>
+        <input id="tech" name="technologies" placeholder="Shopify, AWS, HubSpot" />
+        <div class="muted">Comma-separated</div>
+      </div>
+    </div>
+
+    <!-- Step 3: Campaign Preferences -->
+    <div class="step" data-step="3" aria-labelledby="s3-label">
+      <h2 id="s3-label" class="sr-only">Campaign Preferences</h2>
+      <div class="row">
+        <div class="field">
+          <label for="tone">Tone</label>
+          <select id="tone" name="tone">
+            <option>Professional</option>
+            <option>Friendly</option>
+            <option>Casual</option>
+            <option>Bold</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="seqCount">How many sequences?</label>
+          <select id="seqCount" name="sequences_count">
+            <option value="1" selected>1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="objections">Common objections to address (optional)</label>
+        <input id="objections" name="objections" placeholder="We have a tool already; No budget; Timing" />
+        <div class="muted">Comma-separated</div>
+      </div>
+      <div class="field">
+        <label for="hooks">Any ideas, hooks, or angles to include? (optional)</label>
+        <textarea id="hooks" name="hooks" placeholder="e.g., speed, ROI, compliance, proof points"></textarea>
+      </div>
+      <div class="note">On submit, we’ll generate the campaign strategy, translate targeting to Apollo filters, and create your email sequence(s).</div>
+    </div>
+
+    <!-- Footer: nav + dots -->
+    <div class="bar">
+      <button type="button" class="btn" id="backBtn" aria-label="Previous step">Back</button>
+      <div class="dots" aria-hidden="true">
+        <span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+      <button type="button" class="btn primary" id="nextBtn" aria-label="Next step">Next</button>
+      <button type="submit" class="btn primary" id="submitBtn" style="display:none">Submit</button>
+    </div>
+
+    <div id="ok" class="ok" role="status" aria-live="polite">Thanks! Your form was submitted.</div>
+    <div id="err" class="err" role="alert" aria-live="assertive">Submit failed. Please try again or check your connection.</div>
+  </form>
+</div>
+
+<script>
+  // ======== Minimal client config ========
+  // Frontend hits a same-origin backend route; backend forwards to your private n8n webhook.
+  // Example server route: POST /api/cold-email-onboarding -> forwards JSON to n8n webhook.
+  const BACKEND_ENDPOINT = '/api/cold-email-onboarding';
+
+  // ======== Stepper / UX ========
+  let step = 1;
+  const total = 3;
+  const steps = [...document.querySelectorAll('.step')];
+  const dots = [...document.querySelectorAll('.dot')];
+  const backBtn = document.getElementById('backBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const progFill = document.getElementById('progFill');
+  const form = document.getElementById('form');
+  const ok = document.getElementById('ok');
+  const err = document.getElementById('err');
+
+  function setProgress(){
+    const pct = Math.round((step-1)/(total-1)*100);
+    progFill.style.width = `${pct}%`;
+  }
+
+  function renderStep(){
+    steps.forEach(s => s.classList.remove('active'));
+    document.querySelector(`.step[data-step="${step}"]`).classList.add('active');
+    dots.forEach((d,i)=> d.classList.toggle('active', i+1===step));
+    backBtn.style.visibility = step===1 ? 'hidden' : 'visible';
+    nextBtn.style.display   = step===total ? 'none'   : 'inline-block';
+    submitBtn.style.display = step===total ? 'inline-block' : 'none';
+    setProgress();
+    // Focus first interactive element in the active step
+    const firstInput = document.querySelector(`.step[data-step="${step}"] input, .step[data-step="${step}"] textarea, .step[data-step="${step}"] select`);
+    if(firstInput) firstInput.focus();
+  }
+  backBtn.addEventListener('click', ()=>{ if(step>1){ step--; renderStep(); }});
+  nextBtn.addEventListener('click', ()=>{
+    if(step<total){
+      if(!validateStep(step)) return; // block advancing if required fields missing
+      step++; renderStep();
+    }
+  });
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='Enter' && step<total){
+      e.preventDefault(); nextBtn.click();
+    }
+  });
+  renderStep(); setProgress();
+
+  // ======== Helpers ========
+  const csv = v => (v||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const normUrl = (u) => {
+    const v = (u||'').trim();
+    if(!v) return '';
+    if(/^https?:\/\//i.test(v)) return v;
+    return 'https://' + v;
+  };
+  function filterDomainsOrTitles(arr){
+    return arr.map(x=>x.replace(/^@/,'').trim()).filter(Boolean);
+  }
+  function disableAll(disabled){
+    [backBtn,nextBtn,submitBtn].forEach(b=> b && (b.disabled = disabled));
+  }
+
+  // Basic per-step validation to keep your original requireds minimal
+  function validateStep(n){
+    if(n===1){
+      const company = document.getElementById('company');
+      const offer = document.getElementById('offer');
+      if(!company.value.trim()){
+        company.focus(); company.scrollIntoView({block:'center', behavior:'smooth'}); return false;
+      }
+      if(!offer.value.trim()){
+        offer.focus(); offer.scrollIntoView({block:'center', behavior:'smooth'}); return false;
+      }
+    }
+    return true;
+  }
+
+  // Autosave (session) to avoid losing progress
+  const KEY = 'cold-email-onboarding:v1';
+  function loadDraft(){
+    try{
+      const raw = sessionStorage.getItem(KEY);
+      if(!raw) return;
+      const data = JSON.parse(raw);
+      Object.entries(data).forEach(([k,v])=>{
+        const el = form.elements[k];
+        if(!el) return;
+        if(el.tagName==='SELECT' || el.tagName==='TEXTAREA' || el.tagName==='INPUT'){
+          el.value = v;
+        }
+      });
+    }catch{}
+  }
+  function saveDraft(){
+    const o = {};
+    for(const el of form.elements){
+      if(!el.name) continue;
+      if(el.type==='hidden') continue;
+      o[el.name] = el.value;
+    }
+    try{ sessionStorage.setItem(KEY, JSON.stringify(o)); }catch{}
+  }
+  form.addEventListener('input', saveDraft);
+  loadDraft();
+
+  // ======== Submit ========
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    ok.style.display='none'; err.style.display='none';
+
+    // Honeypot check
+    if((form.elements['company_fax']?.value || '').trim()){
+      // silently ignore bots
+      return;
+    }
+
+    if(!validateStep(1)){ step=1; renderStep(); return; }
+
+    const fd = new FormData(form);
+    const payload = {
+      company: (fd.get('company') || '').trim(),
+      website: normUrl(fd.get('website')),
+      offer: (fd.get('offer') || '').trim(),
+      differentiator: (fd.get('differentiator') || '').trim(),
+      target: {
+        industries: csv(fd.get('industries')),
+        countries: csv(fd.get('countries')),
+        company_size: (fd.get('company_size') || '').trim(),
+        funding_stage: (fd.get('funding_stage') || '').trim(),
+        titles: csv(fd.get('titles')),
+        exclude_titles_or_domains: filterDomainsOrTitles(csv(fd.get('exclude_titles'))),
+        technologies: csv(fd.get('technologies'))
+      },
+      campaign_preferences: {
+        tone: (fd.get('tone') || 'Professional').trim(),
+        sequences_count: parseInt(fd.get('sequences_count') || '1', 10),
+        objections: csv(fd.get('objections')),
+        hooks: (fd.get('hooks') || '').trim()
+      }
+    };
+
+    // simple front validation on website field if present
+    if(payload.website && !/^https?:\/\/[^\s]+\.[^\s]+/i.test(payload.website)){
+      document.getElementById('website').focus();
+      err.textContent = 'Please enter a valid website URL (e.g., https://example.com).';
+      err.style.display='block';
+      return;
+    }
+
+    try{
+      disableAll(true);
+      const ctl = new AbortController();
+      const t = setTimeout(()=>ctl.abort(), 15000); // 15s safety timeout
+
+      const res = await fetch(BACKEND_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type':'application/json' },
+        body: JSON.stringify(payload),
+        signal: ctl.signal,
+        keepalive: true
+      });
+
+      clearTimeout(t);
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+
+      ok.style.display='block';
+      err.style.display='none';
+      form.reset();
+      sessionStorage.removeItem(KEY);
+      step = 1; renderStep();
+    }catch(e){
+      console.error(e);
+      err.textContent = 'Submit failed. Please try again or check your connection.';
+      err.style.display='block';
+    }finally{
+      disableAll(false);
+    }
+  });
+</script>
+</body>
+</html>
